@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+__pycache__
+*.pyc
+*.db
+.pytest_cache
+.venv
+venv
+data/raw
+*mapping*.json
+credentials*.json
