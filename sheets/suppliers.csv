@@ -1,0 +1,12 @@
+canonical_id,aliases,role,notes
+Supplier A,"Supplier A,saplyer A",supplier,invented sample record
+Supplier B,"Supplier B,Supplier D,grag,garg,garg steel,grag saplayer",supplier,owner confirmed B and D are spelling variants of same supplier
+Supplier C,"Supplier C,beem steel",supplier,invented sample record
+Supplier E,"Supplier E,ballabghar saplyer",supplier,invented sample record
+Supplier F,"Supplier F,d b timber",supplier,invented sample record
+Supplier G,"Supplier G,pankaj ele",supplier,invented sample record
+Contact 1,"Contact 1",unknown_role,owner noted Contact 1-5 can be labour or supplier
+Contact 2,"Contact 2",unknown_role,owner noted Contact 1-5 can be labour or supplier
+Contact 3,"Contact 3",unknown_role,owner noted Contact 1-5 can be labour or supplier
+Contact 4,"Contact 4",unknown_role,owner noted Contact 1-5 can be labour or supplier
+Contact 5,"Contact 5",unknown_role,owner noted Contact 1-5 can be labour or supplier

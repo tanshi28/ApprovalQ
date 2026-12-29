@@ -1,0 +1,23 @@
+item,category,site,available_qty,unit,notes
+drill machine,tool,Site B,3,pcs,invented sample data
+drill machine,tool,Site A,0,pcs,invented sample data
+cutter machine,tool,Site B,2,pcs,invented sample data
+cutter machine,tool,Site D,1,pcs,invented sample data
+scaffolding,tool,Site B,12,sets,invented sample data
+scaffolding,tool,Site A,4,sets,invented sample data
+concrete mixer,tool,Site A,1,unit,invented sample data
+concrete mixer,tool,Site D,1,unit,invented sample data
+vibrator,tool,Site C,2,pcs,invented sample data
+grinder,tool,Site B,2,pcs,invented sample data
+farma,tool,Site C,15,sets,invented sample data
+cement,material,Site A,45,bags,invented sample data
+cement,material,Site C,10,bags,invented sample data
+pipe,material,Site B,30,pcs,invented sample data
+jali sheet,material,Site A,20,sheets,invented sample data
+plan sheet,material,Site D,18,sheets,invented sample data
+reta,material,Site C,4,trai,invented sample data
+mazdoor,labour,Site D,12,workers,invented sample data
+mazdoor,labour,Site B,8,workers,invented sample data
+mason,labour,Site C,5,workers,invented sample data
+welder,labour,Site B,2,workers,invented sample data
+plumber,labour,Site A,2,workers,invented sample data

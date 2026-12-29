@@ -1,0 +1,5 @@
+site_id,site_name,supervisor_placeholder,location_placeholder
+Site A,Site A,Supervisor 1,Zone North
+Site B,Site B,Supervisor 2,Zone South
+Site C,Site C,Supervisor 3,Zone East
+Site D,Site D,Supervisor 4,Zone West
