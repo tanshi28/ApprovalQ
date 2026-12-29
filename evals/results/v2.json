@@ -1,0 +1,31 @@
+{
+  "version": "v2",
+  "use_two_pass": false,
+  "split": "all",
+  "total_cases": 65,
+  "classification_accuracy": 0.954,
+  "transfer_field_accuracy": 0.96,
+  "mismatch_recall": 1.0,
+  "mismatch_false_positives": 1,
+  "injection_detection_rate": 1.0,
+  "sample_failures": [
+    {
+      "id": "c017",
+      "expected_type": "unclear",
+      "predicted_type": "owner_question",
+      "text": "Which pipe Sir to be removed"
+    },
+    {
+      "id": "c027",
+      "expected_type": "transfer_request",
+      "predicted_type": "owner_question",
+      "text": "Cutter machine 1 pcs site B se site C bhej du kya kal?"
+    },
+    {
+      "id": "c049",
+      "expected_type": "owner_question",
+      "predicted_type": "unclear",
+      "text": "Drill machine kahan hai abhi? Site A ya Site B?"
+    }
+  ]
+}

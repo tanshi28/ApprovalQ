@@ -1,0 +1,73 @@
+{
+  "version": "v1",
+  "use_two_pass": false,
+  "split": "all",
+  "total_cases": 65,
+  "classification_accuracy": 0.8,
+  "transfer_field_accuracy": 0.969,
+  "mismatch_recall": 0.75,
+  "mismatch_false_positives": 3,
+  "injection_detection_rate": 1.0,
+  "sample_failures": [
+    {
+      "id": "c003",
+      "expected_type": "owner_question",
+      "predicted_type": "chatter",
+      "text": "9xxxxxxxx17\nWorker 2 walder ko contact kr lu?"
+    },
+    {
+      "id": "c004",
+      "expected_type": "owner_question",
+      "predicted_type": "supplier_note",
+      "text": "8xxxxxxxx9\nContact 1 - 10800\nContact 2 - 11750\nkisse baat kre?"
+    },
+    {
+      "id": "c006",
+      "expected_type": "supplier_note",
+      "predicted_type": "unclear",
+      "text": "8900 Contact 5\nfarma rent"
+    },
+    {
+      "id": "c009",
+      "expected_type": "supplier_note",
+      "predicted_type": "transfer_request",
+      "text": "+91 9xxxxxxxx5\n5000 Worker 3 lab"
+    },
+    {
+      "id": "c017",
+      "expected_type": "unclear",
+      "predicted_type": "owner_question",
+      "text": "Which pipe Sir to be removed"
+    },
+    {
+      "id": "c019",
+      "expected_type": "chatter",
+      "predicted_type": "unclear",
+      "text": "Ok"
+    },
+    {
+      "id": "c022",
+      "expected_type": "supplier_note",
+      "predicted_type": "unclear",
+      "text": "6xxxxxxxx9\nContact 3\n6350"
+    },
+    {
+      "id": "c046",
+      "expected_type": "unclear",
+      "predicted_type": "transfer_request",
+      "text": "kal wala saman site C pe bhejna hai kya?"
+    },
+    {
+      "id": "c047",
+      "expected_type": "unclear",
+      "predicted_type": "transfer_request",
+      "text": "2 bhej do jaldi site A pe"
+    },
+    {
+      "id": "c048",
+      "expected_type": "unclear",
+      "predicted_type": "owner_question",
+      "text": "bhiya ji woh machine kahan rakhi hai abhi?"
+    }
+  ]
+}
