@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApprovalQ — Owner Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #111; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .nav a { margin-right: 12px; color: #1d4ed8; text-decoration: none; font-weight: bold; }
+    .banner { background: #dbeafe; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .panel { background: #fff; padding: 16px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 16px; }
+    .card { border: 1px solid #ccc; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; background: #e5e7eb; margin-right: 6px; }
+    .flag { background: #fef3c7; color: #92400e; }
+    .btn { padding: 6px 12px; border: 0; border-radius: 4px; cursor: pointer; color: #fff; margin-right: 6px; }
+    .approve { background: #15803d; }
+    .reject { background: #b91c1c; }
+    .ask { background: #b45309; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+    textarea, input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; margin-bottom: 8px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1 style="margin:0;">ApprovalQ</h1>
+      <small>Logged in as: <strong>{{ user }}</strong></small>
+    </div>
+    <div class="nav">
+      <a href="/">Dashboard</a>
+      <a href="/admin/metrics">Metrics</a>
+      <form method="post" action="/logout" style="display:inline;">
+        <button type="submit">Logout</button>
+      </form>
+    </div>
+  </div>
+
+  {% if banner %}
+    <div class="banner">{{ banner }}</div>
+  {% endif %}
+
+  <div class="grid">
+    <div class="panel">
+      <h3>Test Single Message</h3>
+      <form method="post" action="/dashboard/message">
+        <input type="text" name="sender" value="Supervisor 1" placeholder="Sender name">
+        <textarea name="text" rows="3" placeholder="e.g. Site B se 2 drill machine Site A bhej do kal"></textarea>
+        <button class="btn approve" type="submit">Process Message</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Upload WhatsApp Chat Export (.txt)</h3>
+      <form method="post" action="/api/upload-whatsapp" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".txt" required>
+        <button class="btn approve" type="submit">Upload &amp; Parse</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Update Context After a Phone Call</h3>
+    <p style="font-size:13px;color:#4b5563;margin-top:0;">
+      Log what was cleared on a call so ApprovalQ finds affected pending cards, flags who needs clarification, and prepares draft messages for your approval (never auto-sent).
+    </p>
+    <form method="post" action="/dashboard/call-update">
+      <input type="text" name="spoken_with" placeholder="Who did you speak with? (e.g. Client A, Supplier B, Supervisor 2)" required>
+      <textarea name="summary" rows="2" placeholder="e.g. Cleared on call with Client A: shift pipe change at Site B to tomorrow, confirm with Supervisor 2." required></textarea>
+      <button class="btn approve" type="submit">Save Call Update &amp; Find Affected People</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Call Updates &amp; Affected People ({{ call_updates|length }})</h2>
+    {% for u in call_updates %}
+      <div class="card">
+        <p style="margin-top:0;">
+          <strong>Call with {{ u.spoken_with }}</strong>
+          <small style="color:#6b7280;">(logged by {{ u.created_by }})</small>
+        </p>
+        <p style="margin:6px 0;">{{ u.summary }}</p>
+        {% for n in u.notifications %}
+          <div style="border-top:1px solid #e5e7eb;padding-top:8px;margin-top:8px;">
+            <div>
+              <strong>{{ n.recipient }}</strong>
+              <span class="badge">status: {{ n.status }}</span>
+              {% if n.needs_clarification %}
+                <span class="badge flag">needs_clarification</span>
+              {% endif %}
+              {% if n.approval_id %}
+                <span class="badge">card #{{ n.approval_id }}</span>
+              {% endif %}
+            </div>
+            <p style="font-size:13px;color:#4b5563;margin:4px 0;"><em>Why affected:</em> {{ n.reason }}</p>
+            <p style="font-size:13px;color:#111;margin:4px 0;"><strong>Draft (never auto-sent):</strong> {{ n.draft_message }}</p>
+            {% if n.status == 'awaiting_owner' and user == 'owner' %}
+              <form method="post" action="/dashboard/call-notification/{{ n.id }}/decide" style="display:inline;">
+                <input type="hidden" name="decision" value="approved">
+                <button class="btn approve" type="submit">Approve Draft</button>
+              </form>
+              <form method="post" action="/dashboard/call-notification/{{ n.id }}/decide" style="display:inline;">
+                <input type="hidden" name="decision" value="rejected">
+                <button class="btn reject" type="submit">Skip</button>
+              </form>
+            {% endif %}
+          </div>
+        {% else %}
+          <p style="font-size:13px;color:#6b7280;">No affected people detected.</p>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No call context updates logged yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="panel">
+    <h2>Approval Queue ({{ approvals|length }})</h2>
+    {% for a in approvals %}
+      <div class="card">
+        <div>
+          <span class="badge">{{ a.message_type }}</span>
+          <span class="badge">status: {{ a.status }}</span>
+          <span class="badge">confidence: {{ a.confidence }}</span>
+          {% for f in a.flags %}
+            <span class="badge flag">{{ f }}</span>
+          {% endfor %}
+        </div>
+        <p><strong>{{ a.summary }}</strong></p>
+        <p style="font-size:13px;color:#374151;"><strong>Draft Reply (never auto-sent):</strong> {{ a.draft_reply }}</p>
+        {% if a.status in ['awaiting_owner', 'needs_info'] and user == 'owner' %}
+          <form method="post" action="/dashboard/decide/{{ a.id }}" style="display:inline;">
+            <input type="hidden" name="decision" value="approved">
+            <button class="btn approve" type="submit">Approve</button>
+          </form>
+          <form method="post" action="/dashboard/decide/{{ a.id }}" style="display:inline;">
+            <input type="hidden" name="decision" value="rejected">
+            <button class="btn reject" type="submit">Reject</button>
+          </form>
+          <form method="post" action="/dashboard/decide/{{ a.id }}" style="display:inline;">
+            <input type="hidden" name="decision" value="needs_info">
+            <button class="btn ask" type="submit">Ask Info</button>
+          </form>
+        {% endif %}
+      </div>
+    {% else %}
+      <p>No approval cards yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="panel">
+    <h2>Movement Log ({{ movements|length }})</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>From</th><th>To</th><th>Needed By</th><th>Approved By</th></tr></thead>
+      <tbody>
+        {% for m in movements %}
+          <tr><td>{{ m.item }}</td><td>{{ m.quantity or '-' }}</td><td>{{ m.from_site or '-' }}</td><td>{{ m.to_site }}</td><td>{{ m.needed_by or '-' }}</td><td>{{ m.approved_by }}</td></tr>
+        {% else %}
+          <tr><td colspan="6">No approved movements recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Supplier &amp; Note Ledger ({{ ledger|length }})</h2>
+    <table>
+      <thead><tr><th>Supplier</th><th>Stated Total</th><th>Computed Total</th><th>Mismatch?</th><th>Approved By</th></tr></thead>
+      <tbody>
+        {% for l in ledger %}
+          <tr><td>{{ l.supplier or '-' }}</td><td>{{ l.stated_total or '-' }}</td><td>{{ l.computed_total }}</td><td>{{ 'YES' if l.mismatch else 'No' }}</td><td>{{ l.approved_by }}</td></tr>
+        {% else %}
+          <tr><td colspan="5">No ledger entries recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

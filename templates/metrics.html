@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ApprovalQ — Observability Metrics</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+    .panel { max-width: 640px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 10px; text-align: left; }
+    a { color: #1d4ed8; font-weight: bold; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <a href="/">&larr; Back to Dashboard</a>
+    <h1>Observability Metrics</h1>
+    <p>Environment: <strong>{{ app_env }}</strong> | Logged in as: <strong>{{ user }}</strong></p>
+    <table>
+      <tr><th>Total Messages Processed</th><td>{{ metrics.total_messages }}</td></tr>
+      <tr><th>Pending Owner Approvals</th><td>{{ metrics.pending_approvals }}</td></tr>
+      <tr><th>Total LLM Calls</th><td>{{ metrics.total_llm_calls }}</td></tr>
+      <tr><th>LLM Errors</th><td>{{ metrics.llm_error_count }}</td></tr>
+      <tr><th>Average LLM Latency (ms)</th><td>{{ metrics.avg_latency_ms }}</td></tr>
+      <tr><th>Total Tokens Used</th><td>{{ metrics.total_tokens }}</td></tr>
+      <tr><th>Estimated LLM Cost (USD)</th><td>${{ metrics.total_cost_usd }}</td></tr>
+    </table>
+  </div>
+</body>
+</html>
