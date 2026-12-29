@@ -1,0 +1,23 @@
+# Never commit raw chats, name mappings, local DBs, or secrets
+data/raw/
+*mapping*.json
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+
+# Python & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Credentials & local OS files
+credentials*.json
+token*.json
+*.pem
+.DS_Store
+Thumbs.db

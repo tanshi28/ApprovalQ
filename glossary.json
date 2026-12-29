@@ -1,0 +1,27 @@
+{
+  "lab.": {
+    "meaning": "labour",
+    "note": "Refers to labour wages or labour payment entries."
+  },
+  "bal.": {
+    "meaning": "balance",
+    "note": "Remaining amount after deductions."
+  },
+  "karcha": {
+    "meaning": "expense",
+    "note": "Site or miscellaneous expense, e.g., side karcha."
+  },
+  "bhiya ji": {
+    "meaning": "owner",
+    "note": "Indicates money given or entries recorded by the owner."
+  },
+  "dawan ji return": {
+    "meaning": "client return payment",
+    "arithmetic_sign": "subtract",
+    "note": "Confirmed by owner: subtracted when computing net balance totals."
+  },
+  "dal do": {
+    "meaning": "pay / add to account",
+    "note": "Confirmed by owner: instruction asking the owner to pay the named worker/payee."
+  }
+}
