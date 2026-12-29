@@ -249,17 +249,23 @@ def apply_owner_decision(
     if not card:
         return {"ok": False, "error": "Approval card not found."}
 
+    details = card["details"]
+    final_draft = (
+        _build_transfer_draft(details, decision)
+        if card["message_type"] == "transfer_request"
+        else card["draft_reply"]
+    )
     updated = database.decide_approval(
         approval_id=approval_id,
         new_status=decision,
         decision_by=actor,
         decision_note=note,
+        draft_reply=final_draft,
         db_path=db_path,
     )
     if not updated:
         return {"ok": False, "error": "Approval card was already decided."}
 
-    details = card["details"]
     if decision == "approved" and card["message_type"] == "transfer_request":
         database.add_movement(
             approval_id=approval_id,
@@ -285,11 +291,6 @@ def apply_owner_decision(
             db_path=db_path,
         )
 
-    final_draft = (
-        _build_transfer_draft(details, decision)
-        if card["message_type"] == "transfer_request"
-        else card["draft_reply"]
-    )
     return {"ok": True, "approval_id": approval_id, "status": decision, "draft_reply": final_draft}
 
 

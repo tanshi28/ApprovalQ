@@ -21,7 +21,17 @@
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; }
     textarea, input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; margin-bottom: 8px; }
-    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+    .step { background: #fff; border: 1px solid #d1d5db; border-left: 4px solid #9ca3af; border-radius: 6px; padding: 8px; font-size: 13px; }
+    .step.in { border-left-color: #2563eb; }
+    .step.ai { border-left-color: #7c3aed; }
+    .step.done { border-left-color: #15803d; background: #f0fdf4; }
+    .step.rej { border-left-color: #b91c1c; background: #fef2f2; }
+    .step.wait { border-left-color: #b45309; background: #fffbeb; }
+    .step-title { font-weight: bold; font-size: 11px; text-transform: uppercase; color: #4b5563; margin-bottom: 4px; }
+    .copy-btn { background: #374151; font-size: 11px; padding: 3px 8px; margin-top: 6px; }
+    @media (max-width: 900px) { .timeline { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 768px) { .grid, .timeline { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -121,6 +131,7 @@
     {% for a in approvals %}
       <div class="card">
         <div>
+          <strong>Card #{{ a.id }}</strong>
           <span class="badge">{{ a.message_type }}</span>
           <span class="badge">status: {{ a.status }}</span>
           <span class="badge">confidence: {{ a.confidence }}</span>
@@ -128,8 +139,54 @@
             <span class="badge flag">{{ f }}</span>
           {% endfor %}
         </div>
-        <p><strong>{{ a.summary }}</strong></p>
-        <p style="font-size:13px;color:#374151;"><strong>Draft Reply (never auto-sent):</strong> {{ a.draft_reply }}</p>
+
+        <div class="timeline">
+          <div class="step in">
+            <div class="step-title">1. Message Sent</div>
+            <strong>{{ a.sender }}</strong>
+            <div style="color:#6b7280;font-size:11px;">{{ a.msg_timestamp[:16].replace('T', ' ') }}</div>
+            <div style="margin-top:4px;">&ldquo;{{ a.raw_text }}&rdquo;</div>
+          </div>
+
+          <div class="step ai">
+            <div class="step-title">2. Agent Checked &amp; Asked Owner</div>
+            <div>{{ a.summary }}</div>
+            <div style="margin-top:4px;font-size:12px;color:#4b5563;">
+              Confidence: <strong>{{ a.confidence }}</strong>
+              {% if a.flags %} | Flags: {{ a.flags|join(', ') }}{% else %} | All checks clean{% endif %}
+            </div>
+          </div>
+
+          <div class="step {% if a.status == 'approved' %}done{% elif a.status == 'rejected' %}rej{% else %}wait{% endif %}">
+            <div class="step-title">3. Owner Decision</div>
+            {% if a.status == 'approved' %}
+              <strong>APPROVED</strong> by {{ a.decision_by }}
+              <div style="font-size:11px;color:#4b5563;">{{ a.decided_at[:16].replace('T', ' ') if a.decided_at else '' }}</div>
+              {% if a.message_type == 'transfer_request' %}<div style="font-size:12px;margin-top:4px;">Logged to Movement Log</div>{% endif %}
+              {% if a.message_type == 'supplier_note' %}<div style="font-size:12px;margin-top:4px;">Logged to Supplier Ledger</div>{% endif %}
+            {% elif a.status == 'rejected' %}
+              <strong>REJECTED</strong> by {{ a.decision_by }}
+              <div style="font-size:11px;color:#4b5563;">{{ a.decided_at[:16].replace('T', ' ') if a.decided_at else '' }}</div>
+            {% else %}
+              <strong>Waiting for Owner</strong>
+              <div style="font-size:12px;color:#6b7280;margin-top:4px;">Action paused until owner taps a button.</div>
+            {% endif %}
+          </div>
+
+          <div class="step {% if a.status == 'approved' %}done{% elif a.status == 'rejected' %}rej{% else %}wait{% endif %}">
+            <div class="step-title">4. Draft Reply to {{ a.sender }}</div>
+            {% if a.status == 'approved' %}
+              <div style="font-size:11px;color:#15803d;font-weight:bold;">Approved — ready to send manually (not auto-sent)</div>
+            {% elif a.status == 'rejected' %}
+              <div style="font-size:11px;color:#b91c1c;font-weight:bold;">Rejection draft ready — send manually (not auto-sent)</div>
+            {% else %}
+              <div style="font-size:11px;color:#b45309;font-weight:bold;">Holding draft — not sent yet</div>
+            {% endif %}
+            <div id="draft-{{ a.id }}" style="margin-top:4px;">{{ a.draft_reply }}</div>
+            <button type="button" class="btn copy-btn" onclick="copyDraft('draft-{{ a.id }}', this)">Copy Reply</button>
+          </div>
+        </div>
+
         {% if a.status in ['awaiting_owner', 'needs_info'] and user == 'owner' %}
           <form method="post" action="/dashboard/decide/{{ a.id }}" style="display:inline;">
             <input type="hidden" name="decision" value="approved">
@@ -177,5 +234,15 @@
       </tbody>
     </table>
   </div>
+  <script>
+    function copyDraft(id, btn) {
+      var el = document.getElementById(id);
+      if (!el || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.innerText).then(function() {
+        btn.innerText = 'Copied!';
+        setTimeout(function() { btn.innerText = 'Copy Reply'; }, 1500);
+      });
+    }
+  </script>
 </body>
 </html>

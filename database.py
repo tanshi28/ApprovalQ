@@ -320,15 +320,20 @@ def get_approval(approval_id: int, db_path: str | None = None) -> dict[str, Any]
 def list_approvals(
     status: str | None = None, db_path: str | None = None
 ) -> list[dict[str, Any]]:
-    """Return approval cards, newest first."""
+    """Return approval cards joined with the original message, newest first."""
     conn = get_connection(db_path)
     try:
+        base_sql = (
+            "SELECT a.*, m.sender AS sender, m.raw_text AS raw_text, "
+            "m.msg_timestamp AS msg_timestamp "
+            "FROM approvals a JOIN messages m ON m.id = a.message_id "
+        )
         if status:
             rows = conn.execute(
-                "SELECT * FROM approvals WHERE status = ? ORDER BY id DESC", (status,)
+                base_sql + "WHERE a.status = ? ORDER BY a.id DESC", (status,)
             ).fetchall()
         else:
-            rows = conn.execute("SELECT * FROM approvals ORDER BY id DESC").fetchall()
+            rows = conn.execute(base_sql + "ORDER BY a.id DESC").fetchall()
         return [_row_to_approval(r) for r in rows]
     finally:
         conn.close()
@@ -345,19 +350,31 @@ def decide_approval(
     new_status: str,
     decision_by: str,
     decision_note: str = "",
+    draft_reply: str | None = None,
     db_path: str | None = None,
 ) -> bool:
     """Record owner decision only if the card is still pending (prevents double-apply)."""
     conn = get_connection(db_path)
     try:
-        cur = conn.execute(
-            """
-            UPDATE approvals
-            SET status = ?, decision_by = ?, decision_note = ?, decided_at = ?
-            WHERE id = ? AND status IN ('awaiting_owner', 'needs_info')
-            """,
-            (new_status, decision_by, decision_note, _utc_now(), approval_id),
-        )
+        if draft_reply is not None:
+            cur = conn.execute(
+                """
+                UPDATE approvals
+                SET status = ?, decision_by = ?, decision_note = ?,
+                    draft_reply = ?, decided_at = ?
+                WHERE id = ? AND status IN ('awaiting_owner', 'needs_info')
+                """,
+                (new_status, decision_by, decision_note, draft_reply, _utc_now(), approval_id),
+            )
+        else:
+            cur = conn.execute(
+                """
+                UPDATE approvals
+                SET status = ?, decision_by = ?, decision_note = ?, decided_at = ?
+                WHERE id = ? AND status IN ('awaiting_owner', 'needs_info')
+                """,
+                (new_status, decision_by, decision_note, _utc_now(), approval_id),
+            )
         conn.commit()
         return cur.rowcount == 1
     finally:
