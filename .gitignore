@@ -3,6 +3,7 @@ data/raw/
 *mapping*.json
 .env
 .env.*
+!.env.example
 *.db
 *.sqlite
 *.sqlite3
